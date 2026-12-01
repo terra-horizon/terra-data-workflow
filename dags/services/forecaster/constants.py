@@ -28,3 +28,6 @@ TODO
 """
 
 WAIT_FOR_COMPLETION_POKE_INTERVAL = ForecasterSubmitterConfig().options.poke_interval
+
+# (connect, read) timeout in seconds for the ingestion request, which can run longer than the default (300, 1200)
+INGESTION_REQUEST_TIMEOUT = (300, 3600)

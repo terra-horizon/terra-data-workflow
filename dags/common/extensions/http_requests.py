@@ -90,10 +90,11 @@ def http_post(url: str | bytes, params: HttpSupportsItems = None, headers: HttpH
     return response.json()
 
 def http_post_unsafe(url: str | bytes, params: HttpSupportsItems = None, headers: HttpHeaders = None, auth: HttpAuth = None,
-              data: HttpData = None, files: HttpFiles = None, ) -> Any:
+              data: HttpData = None, files: HttpFiles = None, timeout: HttpTimeout = None) -> Any:
     if data is not None and headers.get('Content-Type') == 'application/json':
         data = _safe_json_dumps(data)
-    response = http_request(HttpMethod.POST, url=url, params=params, headers=headers, auth=auth, data=data, files=files, verify=False)
+    response = http_request(HttpMethod.POST, url=url, params=params, headers=headers, auth=auth, data=data, files=files,
+                            verify=False, timeout=timeout)
     return response.json()
 
 

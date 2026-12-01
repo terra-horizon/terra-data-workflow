@@ -10,7 +10,7 @@ from common.extensions.callbacks import on_execute_callback, on_retry_callback, 
 from common.extensions.http_requests import http_post_unsafe, http_get_unsafe
 from configurations import ForecasterDataIngestionConfig, ForecasterSubmitterConfig
 from services.forecaster import DAG_ID, DAG_TAGS, DAG_DISPLAY_NAME, DAG_DESCRIPTION, DAG_PARAMS, ingestion_builder, \
-    WAIT_FOR_COMPLETION_POKE_INTERVAL, submit_forecast_builder, wait_for_completion_builder
+    WAIT_FOR_COMPLETION_POKE_INTERVAL, INGESTION_REQUEST_TIMEOUT, submit_forecast_builder, wait_for_completion_builder
 from services.logging import Logger
 
 
@@ -31,8 +31,8 @@ def forecaster():
         # url, headers, payload = ingestion_builder(forecaster_data_ingestion_auth.get_token(), dag_context, forecaster_data_ingestion_config)
         url, headers, payload = ingestion_builder("", dag_context, forecaster_data_ingestion_config)
         log.info_payload("payload", payload, True)
-        response = http_post_unsafe(url=url, headers=headers,
-                                    data=payload)  # TODO: when the endpoint is protected by SSL, remove the unsafe option
+        response = http_post_unsafe(url=url, headers=headers, data=payload,
+                                    timeout=INGESTION_REQUEST_TIMEOUT)  # TODO: when the endpoint is protected by SSL, remove the unsafe option
         log.info_payload("server response", response, True)
         return response
 
