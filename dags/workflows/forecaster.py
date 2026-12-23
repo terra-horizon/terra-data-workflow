@@ -25,11 +25,19 @@ def forecaster():
     @task(on_execute_callback=on_execute_callback, on_retry_callback=on_retry_callback,
           on_success_callback=on_success_callback, on_failure_callback=on_failure_callback,
           on_skipped_callback=on_skipped_callback)
-    def run_ingestion():
+    def get_ingestion_profiles() -> list[str]:
+        dag_context = get_current_context()
+        return list(dag_context["params"]["ingestion_profiles"])
+
+    @task(on_execute_callback=on_execute_callback, on_retry_callback=on_retry_callback,
+          on_success_callback=on_success_callback, on_failure_callback=on_failure_callback,
+          on_skipped_callback=on_skipped_callback, map_index_template="{{ ingestion_profile }}")
+    def run_ingestion(ingestion_profile: str):
         log = Logger()
         dag_context = get_current_context()
-        # url, headers, payload = ingestion_builder(forecaster_data_ingestion_auth.get_token(), dag_context, forecaster_data_ingestion_config)
-        url, headers, payload = ingestion_builder("", dag_context, forecaster_data_ingestion_config)
+        dag_context["ingestion_profile"] = ingestion_profile
+        # url, headers, payload = ingestion_builder(forecaster_data_ingestion_auth.get_token(), dag_context, forecaster_data_ingestion_config, ingestion_profile)
+        url, headers, payload = ingestion_builder("", dag_context, forecaster_data_ingestion_config, ingestion_profile)
         log.info_payload("payload", payload, True)
         response = http_post_unsafe(url=url, headers=headers, data=payload,
                                     timeout=INGESTION_REQUEST_TIMEOUT)  # TODO: when the endpoint is protected by SSL, remove the unsafe option
@@ -66,7 +74,7 @@ def forecaster():
             log.info_payload(f"Job id {job_id} status", status)
         return status is ForecasterSubmitterJobStatus.SUCCEEDED
 
-    run_ingestion_response = run_ingestion()
+    run_ingestion_response = run_ingestion.expand(ingestion_profile=get_ingestion_profiles())
     submit_forecast_job_response = submit_forecast_job()
     _ = wait_for_completion(submit_forecast_job_response)
 

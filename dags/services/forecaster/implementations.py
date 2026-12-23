@@ -5,13 +5,13 @@ from typing import Any
 from configurations import ForecasterDataIngestionConfig, ForecasterSubmitterConfig
 
 
-def ingestion_builder(access_token: str, dag_context, config: ForecasterDataIngestionConfig) -> tuple[
-    str, dict[str, str], dict[str, Any]]:
+def ingestion_builder(access_token: str, dag_context, config: ForecasterDataIngestionConfig,
+                      ingestion_profile: str) -> tuple[str, dict[str, str], dict[str, Any]]:
     payload = {
         "run_job_id": str(uuid.uuid4()),
         "triggered_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "provider": dag_context["params"]["provider"],
-        "profile": dag_context["params"]["ingestion_profile"],
+        "profile": ingestion_profile,
         "aoi_id": dag_context["params"]["aoi_id"],
         "bbox": dag_context["params"]["bbox"],
         "run_name": dag_context["params"]["aoi_id"] + datetime.now(timezone.utc).isoformat(timespec="seconds"),
