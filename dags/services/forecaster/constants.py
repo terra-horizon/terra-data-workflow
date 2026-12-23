@@ -8,7 +8,7 @@ DAG_ID = "FORECASTER"
 
 DAG_PARAMS = {
     "provider": Param("sentinel-2", type=["string"]),
-    "ingestion_profiles": Param(["uc1-sperchios-river", "uc1-sperchios-sea", "uc1-water-pollutants-collector"],
+    "ingestion_profiles": Param(["uc1-sperchios-river", "uc1-sperchios-sea"],
                                 type=["array"], items={"type": "string"}, minItems=1, title="Ingestion Profiles",
                                 description="One ingestion task runs in parallel for each profile."),
     "submitter_profile": Param("stored-forecast", type=["string"]),
